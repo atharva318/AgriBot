@@ -1,0 +1,201 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriBot Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#07100d;--surface:#0d1914;--surface-2:#102019;--line:#1d3428;--accent:#8be3a5;--accent-strong:#48c879;--text:#e7f2e9;--muted:#89a394;--red:#ff7777;--amber:#f4c76b}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;background:radial-gradient(ellipse at 18% -18%,#183829 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(18px,4vw,56px);background:rgba(7,16,13,.88);border-bottom:1px solid rgba(139,227,165,.12);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #34734a;border-radius:13px;background:linear-gradient(145deg,#193c29,#10231a);color:var(--accent);font-size:13px;font-weight:800;letter-spacing:-.05em}
+.brand-copy{display:grid;gap:1px}.brand-copy strong{font-size:16px;letter-spacing:-.03em}.brand-copy span,.top-label{color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.16em}
+.topbar-right{display:flex;align-items:center;gap:18px}.top-label{padding:7px 10px;border:1px solid var(--line);border-radius:99px;background:rgba(16,32,25,.75)}
+.connection{display:inline-flex;align-items:center;gap:8px;color:#c0cec4;font-size:12px;font-weight:650}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px rgba(255,119,119,.42)}
+.connection.on .dot{background:var(--accent-strong);box-shadow:0 0 12px rgba(72,200,121,.7)}
+.page-shell{width:min(1500px,100%);margin:0 auto;padding:32px clamp(16px,3vw,42px) 48px}
+.page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 24px}
+.eyebrow{margin:0 0 8px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.page-intro h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.055em}
+.page-intro p:last-child{margin:9px 0 0;color:var(--muted);font-size:13px}
+.rover-tag{display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(13,25,20,.75);color:#c3d4c8;font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.rover-tag i{width:7px;height:7px;border-radius:50%;background:#687c6e}
+.rover-tag.online i{background:var(--accent-strong);box-shadow:0 0 12px rgba(72,200,121,.65)}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,.86fr);align-items:start;gap:18px}
+.column{display:grid;align-content:start;gap:18px;min-width:0}
+.card{min-width:0;padding:20px;border:1px solid rgba(139,227,165,.1);border-radius:18px;background:linear-gradient(145deg,rgba(16,32,25,.97),rgba(10,22,17,.98));box-shadow:0 16px 42px rgba(0,0,0,.16)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.card-head h2{margin:0;color:var(--text);font-size:16px;letter-spacing:-.025em}
+.card-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.card-kicker{margin:0 0 5px;color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.map-chip{flex-shrink:0;padding:6px 9px;border:1px solid var(--line);border-radius:99px;color:#b8cbbd;font-size:10px;font-weight:700}
+#map{height:430px;overflow:hidden;border:1px solid #243b2e;border-radius:13px;background:#101d17}
+.leaflet-tile{filter:brightness(.78) saturate(.8)}
+.map-actions,.route-actions,.mode-switch,.control-row,.range-row{display:flex;align-items:center;gap:9px}
+.map-actions{justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.route-actions{flex-wrap:wrap}
+.mode-switch{gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:#09140f}
+button{min-height:38px;padding:9px 13px;border:1px solid #294235;border-radius:10px;background:#13251b;color:#dce9df;cursor:pointer;font-size:12px;font-weight:700;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+button:hover{border-color:#477a59;background:#1a3022}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mode-switch button{min-height:31px;padding:6px 12px;border-color:transparent;background:transparent;color:var(--muted)}
+.mode-switch button.act{border-color:#345d43;background:#193626;color:var(--accent)}
+button.primary{border-color:#53bd79;background:linear-gradient(135deg,#83dfa0,#50c77c);color:#07160d}
+button.primary:hover{border-color:#9bf0b4;background:linear-gradient(135deg,#a3efb7,#67d78e)}
+button.danger{border-color:rgba(255,119,119,.35);background:rgba(92,30,31,.45);color:#ff9a94}
+button.danger:hover{border-color:var(--red);background:rgba(112,35,36,.72)}
+.waypoint-status{color:var(--muted);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stats>div{min-width:0;padding:13px;border:1px solid rgba(139,227,165,.07);border-radius:12px;background:rgba(5,15,10,.48)}
+.stats b{display:block;overflow:hidden;color:#e5f1e7;font-size:18px;font-weight:700;letter-spacing:-.035em;text-overflow:ellipsis;white-space:nowrap}
+.stats span{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.stats .accent-value{color:var(--accent)}
+.radar-wrap{display:grid;place-items:center;overflow:hidden;border:1px solid rgba(139,227,165,.07);border-radius:14px;background:radial-gradient(circle,#10241a,#09140f 72%)}
+canvas{display:block;width:100%}
+#radar{max-width:380px;height:auto}
+#spark{height:86px;margin-top:10px}
+.soil-summary{display:flex;align-items:baseline;gap:7px;margin:1px 0 0}
+.soil-summary strong{font-size:32px;line-height:1;letter-spacing:-.06em}
+.soil-summary span{color:var(--muted);font-size:11px}
+.soil-stats{display:flex;gap:8px;margin-top:13px}
+.soil-stat{padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:10px}
+.soil-stat b{margin-left:4px;color:#dce9df;font-size:11px}
+.dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);justify-content:center;gap:7px;margin:5px auto 19px}
+.dpad button{display:grid;place-items:center;min-height:0;padding:0;border-radius:13px;background:linear-gradient(145deg,#172b20,#102018);font-size:17px}
+.dpad button[data-d="S"]{color:var(--red)}
+.dpad button:active{border-color:var(--accent);background:#203c2b}
+.control-row{justify-content:space-between;flex-wrap:wrap;margin:15px 0 8px}
+.control-row label{color:#c2d2c7;font-size:12px;font-weight:650}
+.range-value{min-width:38px;color:var(--accent);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{width:min(210px,52%);height:5px;accent-color:var(--accent-strong);cursor:pointer}
+.control-note{margin:15px 0 0;padding-top:13px;border-top:1px solid rgba(139,227,165,.09);color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:1000px){.dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(280px,.8fr)}#map{height:380px}}
+@media(max-width:760px){.page-shell{padding-top:24px}.page-intro{align-items:flex-start;flex-direction:column}.dashboard-grid{grid-template-columns:1fr}.column{gap:14px}.top-label{display:none}#map{height:360px}.card{padding:16px}}
+@media(max-width:420px){.topbar{padding:11px 15px}.page-shell{padding-right:12px;padding-left:12px}.card{padding:14px}.card-head{gap:8px}.map-chip{display:none}#map{height:320px}.map-actions{align-items:flex-start;flex-direction:column}.route-actions{width:100%}.route-actions button{flex:1;padding-right:8px;padding-left:8px}.soil-stats{flex-wrap:wrap}}
+</style></head><body>
+<header class="topbar">
+ <a class="brand" href="/" aria-label="AgriBot dashboard">
+  <span class="brand-mark">AG</span><span class="brand-copy"><strong>AgriBot</strong><span>FIELD ROBOTICS</span></span>
+ </a>
+ <div class="topbar-right"><span class="top-label">ROVER OPERATIONS</span><span id="st" class="connection"><i class="dot"></i><span id="stt">offline</span></span></div>
+</header>
+<div class="page-shell">
+ <section class="page-intro">
+  <div><p class="eyebrow">AGRICULTURE / AUTONOMOUS SYSTEMS</p><h1>Mission control</h1><p>Plan a route, monitor live field data, and operate your rover.</p></div>
+  <div class="rover-tag" id="rover"><i></i> ROVER 01 <span aria-hidden="true">/</span> ESP32-S3</div>
+ </section>
+ <main class="dashboard-grid">
+  <section class="column">
+   <article class="card">
+    <div class="card-head"><div><p class="card-kicker">MISSION PLANNING</p><h2>Route planner</h2><p>Click the map to add waypoints, then send your route.</p></div><span class="map-chip">GPS MAP</span></div>
+    <div id="map" aria-label="Route planning map"></div>
+    <div class="map-actions">
+     <div class="route-actions"><button class="primary" id="send">Send route</button><button id="clr">Clear route</button><div class="mode-switch"><button id="mM">Manual</button><button id="mA">Auto</button></div></div>
+     <div class="route-actions"><span id="wpi" class="waypoint-status"></span><button class="danger" id="es">E-STOP</button></div>
+    </div>
+   </article>
+   <article class="card">
+    <div class="card-head"><div><p class="card-kicker">FIELD SENSOR</p><h2>Soil moisture</h2><p>Live readings from the rover's soil probe.</p></div><span class="map-chip">SENSOR 01</span></div>
+    <div class="soil-summary"><strong id="soil">--</strong><span>% moisture</span></div>
+    <div class="soil-stats"><span class="soil-stat">RAW ADC <b id="raw">--</b></span></div>
+    <canvas id="spark" height="86" aria-label="Soil moisture history"></canvas>
+   </article>
+  </section>
+  <section class="column">
+   <article class="card">
+    <div class="card-head"><div><p class="card-kicker">PROXIMITY SENSORS</p><h2>Obstacle radar</h2><p>Ultrasonic + time-of-flight fusion</p></div><span class="map-chip">360°</span></div>
+    <div class="radar-wrap"><canvas id="radar" width="440" height="440" aria-label="Obstacle radar"></canvas></div>
+   </article>
+   <article class="card">
+    <div class="card-head"><div><p class="card-kicker">LIVE TELEMETRY</p><h2>Vehicle status</h2></div></div>
+    <div class="stats">
+     <div><b id="pos">--</b><span>GPS POSITION</span></div><div><b id="fx">--</b><span>FIX / SATELLITES</span></div>
+     <div><b id="hd">--</b><span>HEADING</span></div><div><b id="rs">--</b><span>LTE SIGNAL</span></div>
+     <div><b id="md" class="accent-value">manual</b><span>DRIVE MODE</span></div><div><b id="up">--</b><span>UPTIME</span></div>
+    </div>
+   </article>
+   <article class="card">
+    <div class="card-head"><div><p class="card-kicker">REMOTE DRIVE</p><h2>Manual controls</h2><p>Use the pad or hold WASD / arrow keys.</p></div></div>
+    <div class="dpad">
+     <span></span><button data-d="F" aria-label="Forward" title="Forward">▲</button><span></span>
+     <button data-d="L" aria-label="Turn left" title="Turn left">◀</button><button data-d="S" aria-label="Stop" title="Stop">■</button><button data-d="R" aria-label="Turn right" title="Turn right">▶</button>
+     <span></span><button data-d="B" aria-label="Reverse" title="Reverse">▼</button><span></span>
+    </div>
+    <div class="control-row"><label for="spd">Drive speed</label><input id="spd" type="range" min="60" max="255" value="140"><span id="spdv" class="range-value">140</span></div>
+    <div class="control-row"><label for="sv">Steering servo</label><input id="sv" type="range" min="0" max="180" value="90"><span id="svv" class="range-value">90°</span></div>
+    <p class="control-note">Hold a direction to move; release to stop. The rover stops if its LTE link drops for 5 seconds.</p>
+   </article>
+  </section>
+ </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let pass=sessionStorage.p; if(pass==null){pass=prompt('Dashboard password (blank if none)')||'';sessionStorage.p=pass}
+let ws,route=[],cmd={},tel=null,soilH=[];
+function conn(){ws=new WebSocket((location.protocol=='https:'?'wss':'ws')+'://'+location.host+'/ws?t='+encodeURIComponent(pass));
+ ws.onmessage=e=>{const m=JSON.parse(e.data);
+  if(m.type=='init'){cmd=m.cmd;route=cmd.route.slice();m.hist.forEach(trail);drawRoute();setMode();setOn(m.online);if(m.last)onTel(m.last)}
+  else if(m.type=='telemetry')onTel(m.data);else if(m.type=='status')setOn(m.online);
+  else if(m.type=='cmd'){cmd=m.cmd;setMode()}};
+ ws.onclose=()=>setTimeout(conn,2000)}conn();
+const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o));
+function setOn(o){$('st').className=o?'connection on':'connection';$('rover').className=o?'rover-tag online':'rover-tag';$('stt').textContent=o?'online':'offline'}
+function setMode(){$('mM').classList.toggle('act',cmd.mode!='auto');$('mA').classList.toggle('act',cmd.mode=='auto');$('es').textContent=cmd.estop?'RELEASE E-STOP':'E-STOP';$('md').textContent=cmd.estop?'E-STOP':cmd.mode}
+// ---- map ----
+const map=L.map('map').setView([20.59,78.96],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const bot=L.circleMarker([0,0],{radius:8,color:'#4ade80',fillColor:'#4ade80',fillOpacity:.9}),line=L.polyline([],{color:'#fbbf24',dashArray:'6 6'}).addTo(map),wps=L.layerGroup().addTo(map),tr=L.layerGroup().addTo(map);
+let centered=false;
+function drawRoute(){line.setLatLngs(route);wps.clearLayers();route.forEach((p,i)=>L.circleMarker(p,{radius:6,color:'#fbbf24'}).bindTooltip(String(i+1),{permanent:true,direction:'top'}).addTo(wps))}
+function trail(h){L.circleMarker([h.lat,h.lon],{radius:3,stroke:false,fillOpacity:.8,fillColor:`hsl(${h.soil*1.2},75%,50%)`}).bindTooltip('soil '+h.soil+'%').addTo(tr)}
+map.on('click',e=>{route.push([+e.latlng.lat.toFixed(7),+e.latlng.lng.toFixed(7)]);drawRoute()});
+$('send').onclick=()=>send({type:'route',pts:route});$('clr').onclick=()=>{route=[];drawRoute();send({type:'route',pts:[]})};
+$('mM').onclick=()=>send({type:'mode',m:'manual'});$('mA').onclick=()=>send({type:'mode',m:'auto'});$('es').onclick=()=>send({type:'estop',v:!cmd.estop});
+// ---- telemetry ----
+function onTel(t){tel=t;fuse(t);
+ $('soil').textContent=t.soil+'%';$('raw').textContent=t.raw;soilH.push(t.soil);if(soilH.length>120)soilH.shift();spark();
+ $('pos').textContent=t.fix?t.lat.toFixed(5)+', '+t.lon.toFixed(5):'no fix';$('fx').textContent=(t.fix?'yes':'no')+' / '+t.sats;
+ $('hd').textContent=t.hdg>=0?t.hdg.toFixed(0):'--';$('rs').textContent=t.rssi||'--';$('up').textContent=t.up;
+ $('wpi').textContent=route.length?`waypoint ${Math.min(t.wp+1,route.length)}/${route.length}`:'';
+ if(t.fix){const ll=[t.lat,t.lon];if(!map.hasLayer(bot))bot.addTo(map);bot.setLatLng(ll);if(!centered){map.setView(ll,18);centered=true}trail({lat:t.lat,lon:t.lon,soil:t.soil})}}
+function spark(){const c=$('spark'),x=c.getContext('2d');c.width=c.clientWidth;const w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#4ade80';x.lineWidth=2;x.beginPath();
+ soilH.forEach((v,i)=>{const px=i/(Math.max(soilH.length-1,1))*w,py=h-6-v/100*(h-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+// ---- radar (72 bins x 5°, 0° = front, clockwise) ----
+const N=72,MAX=200,SEN=[{t:'us',i:0,a:0,f:30},{t:'us',i:1,a:90,f:30},{t:'us',i:2,a:180,f:30},{t:'us',i:3,a:270,f:30},{t:'tof',i:0,a:-25,f:25},{t:'tof',i:1,a:25,f:25}];
+let bins=Array(N).fill(null),sw=0,lt=performance.now();
+function fuse(t){const acc=Array.from({length:N},()=>[]);
+ SEN.forEach(s=>{const d=(s.t=='us'?t.us:t.tof)[s.i];if(d==null||d<=0||d>MAX)return;
+  for(let b=0;b<N;b++){const df=Math.abs(((b*5-s.a+540)%360)-180);if(df<=s.f/2)acc[b].push({d,w:s.t=='tof'?(d<150?3:.5):1})}});
+ bins=acc.map((v,i)=>{if(!v.length)return null;let sw_=0,sd=0,mn=1e9,mx=0;v.forEach(o=>{sw_+=o.w;sd+=o.w*o.d;mn=Math.min(mn,o.d);mx=Math.max(mx,o.d)});
+  const f=mx/mn>1.4?mn:sd/sw_;return bins[i]!=null?.6*f+.4*bins[i]:f})}  // disagree -> trust nearest, else weighted mean
+const rc=$('radar'),rx=rc.getContext('2d');
+function draw(now){const dt=(now-lt)/1000;lt=now;sw=(sw+dt*100)%360;const W=rc.width,cx=W/2,R=W/2-14;
+ rx.clearRect(0,0,W,W);rx.strokeStyle='#1d3a2c';rx.fillStyle='#6b8a7a';rx.font='11px sans-serif';
+ [50,100,150,200].forEach(m=>{rx.beginPath();rx.arc(cx,cx,R*m/MAX,0,6.283);rx.stroke();rx.fillText(m+'cm',cx+4,cx-R*m/MAX-2)});
+ for(let a=0;a<360;a+=45){const r=(a-90)*Math.PI/180;rx.beginPath();rx.moveTo(cx,cx);rx.lineTo(cx+R*Math.cos(r),cx+R*Math.sin(r));rx.stroke()}
+ const g=rx.createConicGradient((sw-90-70)*Math.PI/180,cx,cx);g.addColorStop(0,'rgba(74,222,128,0)');g.addColorStop(70/360,'rgba(74,222,128,.35)');g.addColorStop(70.5/360,'rgba(74,222,128,0)');
+ rx.fillStyle=g;rx.beginPath();rx.arc(cx,cx,R,0,6.283);rx.fill();
+ rx.lineWidth=7;bins.forEach((d,b)=>{if(d==null)return;const a=b*5,age=((sw-a)%360+360)%360,al=Math.max(.25,1-age/360);
+  const col=d<30?'248,113,113':d<80?'251,191,36':'74,222,128';rx.strokeStyle=`rgba(${col},${al})`;const r=R*d/MAX;
+  rx.beginPath();rx.arc(cx,cx,r,(a-2.5-90)*Math.PI/180,(a+2.5-90)*Math.PI/180);rx.stroke()});
+ rx.lineWidth=1;rx.fillStyle='#4ade80';rx.fillRect(cx-6,cx-9,12,18);rx.fillStyle='#04200f';rx.fillRect(cx-3,cx-9,6,5);
+ requestAnimationFrame(draw)}requestAnimationFrame(draw);
+// ---- control ----
+let spd=140;$('spd').oninput=e=>{spd=+e.target.value;$('spdv').textContent=spd};
+$('sv').oninput=e=>{$('svv').textContent=e.target.value+'°';send({type:'servo',a:+e.target.value})};
+const V={F:[1,1],B:[-1,-1],L:[-1,1],R:[1,-1],S:[0,0]};
+const go=k=>{const v=V[k];send({type:'drive',l:v[0]*spd,r:v[1]*spd})};
+document.querySelectorAll('[data-d]').forEach(b=>{const k=b.dataset.d;b.onpointerdown=()=>go(k);b.onpointerup=b.onpointerleave=()=>k!='S'&&go('S')});
+const KM={w:[1,1],arrowup:[1,1],s:[-1,-1],arrowdown:[-1,-1],a:[-1,1],arrowleft:[-1,1],d:[1,-1],arrowright:[1,-1]};
+const keysDown=new Set();
+function keyboardDrive(){let l=0,r=0;keysDown.forEach(k=>{l+=KM[k][0];r+=KM[k][1]});const scale=Math.max(Math.abs(l),Math.abs(r),1);send({type:'drive',l:spd*l/scale,r:spd*r/scale})}
+function clearKeyboardDrive(){if(keysDown.size){keysDown.clear();keyboardDrive()}}
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(e.target.matches('input,textarea,select,[contenteditable="true"]'))return;
+ if(key===' '){e.preventDefault();clearKeyboardDrive();go('S');return}
+ if(!KM[key])return;e.preventDefault();if(!keysDown.has(key)){keysDown.add(key);keyboardDrive()}});
+addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(!KM[key])return;e.preventDefault();if(keysDown.delete(key))keyboardDrive()});
+addEventListener('blur',clearKeyboardDrive);
+</script></body></html>
