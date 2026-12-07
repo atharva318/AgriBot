@@ -52,16 +52,32 @@ button.danger:hover{border-color:var(--red);background:rgba(112,35,36,.72)}
 .stats b{display:block;overflow:hidden;color:#e5f1e7;font-size:18px;font-weight:700;letter-spacing:-.035em;text-overflow:ellipsis;white-space:nowrap}
 .stats span{display:block;margin-top:3px;color:var(--muted);font-size:10px}
 .stats .accent-value{color:var(--accent)}
-.radar-wrap{display:grid;place-items:center;overflow:hidden;border:1px solid rgba(139,227,165,.07);border-radius:14px;background:radial-gradient(circle,#10241a,#09140f 72%)}
+.radar-wrap{position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(139,227,165,.07);border-radius:14px;background:radial-gradient(circle,#10241a,#09140f 72%)}
 canvas{display:block;width:100%}
 #radar{max-width:380px;height:auto}
+#radar-model{position:absolute;inset:0;pointer-events:none}
+#radar-model canvas{width:100%;height:100%}
 #spark{height:86px;margin-top:10px}
+.imu-stage{position:relative;height:330px;overflow:hidden;border:1px solid rgba(139,227,165,.1);border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#173326,#08120d 78%);touch-action:none}
+.imu-stage canvas{width:100%;height:100%}
+.imu-hint{position:absolute;right:11px;bottom:9px;color:#90aa99;font-size:9px;pointer-events:none}
+.imu-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.imu-metrics>div{padding:10px 12px;border:1px solid rgba(139,227,165,.07);border-radius:10px;background:rgba(5,15,10,.48)}
+.imu-metrics b{display:block;color:var(--accent);font-size:16px;font-variant-numeric:tabular-nums}
+.imu-metrics span{display:block;margin-top:2px;color:var(--muted);font-size:9px;letter-spacing:.08em}
+.imu-note{margin:11px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+.imu-state{flex-shrink:0;padding:6px 9px;border:1px solid var(--line);border-radius:99px;color:#b8cbbd;font-size:10px;font-weight:700}
+.imu-state.live{border-color:#345d43;color:var(--accent)}
 .soil-summary{display:flex;align-items:baseline;gap:7px;margin:1px 0 0}
 .soil-summary strong{font-size:32px;line-height:1;letter-spacing:-.06em}
 .soil-summary span{color:var(--muted);font-size:11px}
 .soil-stats{display:flex;gap:8px;margin-top:13px}
 .soil-stat{padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:10px}
 .soil-stat b{margin-left:4px;color:#dce9df;font-size:11px}
+.light-summary{display:flex;align-items:baseline;gap:7px;margin:1px 0 0}
+.light-summary strong{font-size:32px;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.light-summary span{color:var(--muted);font-size:11px}
+.light-note{margin:8px 0 0;color:var(--muted);font-size:10px}
 .dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);justify-content:center;gap:7px;margin:5px auto 19px}
 .dpad button{display:grid;place-items:center;min-height:0;padding:0;border-radius:13px;background:linear-gradient(145deg,#172b20,#102018);font-size:17px}
 .dpad button[data-d="S"]{color:var(--red)}
@@ -74,13 +90,50 @@ input[type=range]{width:min(210px,52%);height:5px;accent-color:var(--accent-stro
 @media(max-width:1000px){.dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(280px,.8fr)}#map{height:380px}}
 @media(max-width:760px){.page-shell{padding-top:24px}.page-intro{align-items:flex-start;flex-direction:column}.dashboard-grid{grid-template-columns:1fr}.column{gap:14px}.top-label{display:none}#map{height:360px}.card{padding:16px}}
 @media(max-width:420px){.topbar{padding:11px 15px}.page-shell{padding-right:12px;padding-left:12px}.card{padding:14px}.card-head{gap:8px}.map-chip{display:none}#map{height:320px}.map-actions{align-items:flex-start;flex-direction:column}.route-actions{width:100%}.route-actions button{flex:1;padding-right:8px;padding-left:8px}.soil-stats{flex-wrap:wrap}}
+body{background:radial-gradient(ellipse at 18% -18%,rgba(38,118,73,.34),transparent 42%),radial-gradient(ellipse at 94% 46%,rgba(24,93,105,.16),transparent 40%),var(--bg)}
+body::before{position:fixed;z-index:-1;inset:-30%;background:radial-gradient(ellipse at 28% 22%,rgba(72,200,121,.12),transparent 34%),radial-gradient(ellipse at 78% 72%,rgba(44,160,174,.1),transparent 36%);content:"";pointer-events:none;animation:ambient-shift 18s ease-in-out infinite alternate}
+@keyframes ambient-shift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,-1%,0) scale(1.06)}}
+.page-shell{position:relative}
+.topbar{background:rgba(7,16,13,.78);border-bottom-color:rgba(139,227,165,.18)}
+.card{border-color:rgba(139,227,165,.14);box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-2px);border-color:rgba(139,227,165,.25);box-shadow:0 22px 54px rgba(0,0,0,.24),0 0 28px rgba(72,200,121,.035)}
+button{background:linear-gradient(145deg,rgba(24,47,34,.96),rgba(15,34,27,.96));box-shadow:0 5px 16px rgba(0,0,0,.12)}
+button.help-trigger{display:inline-flex;align-items:center;gap:7px;border-color:rgba(139,227,165,.28);background:rgba(17,39,29,.82);color:var(--accent)}
+.connection.on .dot{animation:status-pulse 2s ease-out infinite}
+@keyframes status-pulse{0%{box-shadow:0 0 0 0 rgba(72,200,121,.5)}70%{box-shadow:0 0 0 8px rgba(72,200,121,0)}100%{box-shadow:0 0 0 0 rgba(72,200,121,0)}}
+.tour-backdrop{position:fixed;z-index:2000;inset:0;background:rgba(3,10,7,.74);backdrop-filter:blur(5px)}
+.tour-backdrop[hidden],.tour-card[hidden]{display:none}
+.tour-target{position:relative;z-index:2001!important;outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 0 7px rgba(113,238,157,.16),0 0 36px rgba(104,235,150,.22)!important}
+.tour-target-container{position:relative;z-index:2001!important}
+.tour-card{position:fixed;z-index:2002;top:50%;left:50%;width:min(510px,calc(100vw - 28px));padding:23px;border:1px solid rgba(139,227,165,.36);border-radius:20px;background:linear-gradient(145deg,rgba(18,39,29,.98),rgba(8,20,15,.99));box-shadow:0 28px 90px rgba(0,0,0,.52),0 0 60px rgba(72,200,121,.1);transform:translate(-50%,-50%)}
+.tour-card .card-kicker{margin-bottom:8px}
+.tour-card h2{margin:0;color:var(--text);font-size:22px;letter-spacing:-.04em}
+.tour-card p{margin:10px 0 18px;color:#b5cabe;font-size:13px;line-height:1.7}
+.tour-progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.tour-progress-track{height:4px;overflow:hidden;border-radius:99px;background:#1a3023}
+.tour-progress-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#57d887,#69d8e2);transition:width .25s ease}
+.tour-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tour-footer>div{display:flex;gap:8px}
+.tour-footer button{min-width:82px}
+body.tour-open{overflow:hidden}
+@media(max-width:520px){.tour-card{top:auto;bottom:12px;transform:translateX(-50%);padding:19px}.tour-card h2{font-size:19px}.tour-footer button{min-width:72px;padding-right:9px;padding-left:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <header class="topbar">
  <a class="brand" href="/" aria-label="AgriBot dashboard">
   <span class="brand-mark">AG</span><span class="brand-copy"><strong>AgriBot</strong><span>FIELD ROBOTICS</span></span>
  </a>
- <div class="topbar-right"><span class="top-label">ROVER OPERATIONS</span><span id="st" class="connection"><i class="dot"></i><span id="stt">offline</span></span></div>
+ <div class="topbar-right"><button class="help-trigger" id="start-tour" aria-label="Start dashboard guide">✦ <span>Guide</span></button><span class="top-label">ROVER OPERATIONS</span><span id="st" class="connection"><i class="dot"></i><span id="stt">offline</span></span></div>
 </header>
+<div id="tour-backdrop" class="tour-backdrop" hidden></div>
+<section id="tour-card" class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-description" hidden>
+ <div class="tour-progress"><span id="tour-step-label">DASHBOARD GUIDE</span><span id="tour-step-count"></span></div>
+ <div class="tour-progress-track" aria-hidden="true"><i id="tour-progress-fill"></i></div>
+ <p class="card-kicker" id="tour-kicker">GETTING STARTED</p>
+ <h2 id="tour-title">Welcome to AgriBot</h2>
+ <p id="tour-description"></p>
+ <div class="tour-footer"><button id="tour-skip">Skip guide</button><div><button id="tour-back" aria-label="Previous guide step">Back</button><button class="primary" id="tour-next">Next</button></div></div>
+</section>
 <div class="page-shell">
  <section class="page-intro">
   <div><p class="eyebrow">AGRICULTURE / AUTONOMOUS SYSTEMS</p><h1>Mission control</h1><p>Plan a route, monitor live field data, and operate your rover.</p></div>
@@ -97,16 +150,35 @@ input[type=range]{width:min(210px,52%);height:5px;accent-color:var(--accent-stro
     </div>
    </article>
    <article class="card">
+    <div class="card-head"><div><p class="card-kicker">LIVE MPU6050</p><h2>3D rover model</h2><p>Custom tracked-vehicle model based on your reference photo; pose follows the IMU.</p></div><span class="imu-state" id="imu-state">WAITING FOR IMU</span></div>
+    <div class="imu-stage" id="imu-stage" aria-label="Interactive 3D tracked rover model rotated using live MPU6050 orientation">
+     <span class="imu-hint">Drag to orbit · scroll to zoom</span>
+    </div>
+    <div class="imu-metrics">
+     <div><b id="imu-pitch">--</b><span>PITCH</span></div>
+     <div><b id="imu-roll">--</b><span>ROLL</span></div>
+     <div><b id="imu-yaw">--</b><span>YAW · RELATIVE</span></div>
+    </div>
+    <div class="control-row"><span class="waypoint-status">Yaw is gyro-integrated and may drift.</span><button id="imu-zero">Zero pose</button></div>
+    <p class="imu-note">This is a 3D geometry model inferred from the single reference photo, so hidden details and dimensions are approximate. Yaw is relative until a heading reference is added.</p>
+   </article>
+   <article class="card">
     <div class="card-head"><div><p class="card-kicker">FIELD SENSOR</p><h2>Soil moisture</h2><p>Live readings from the rover's soil probe.</p></div><span class="map-chip">SENSOR 01</span></div>
     <div class="soil-summary"><strong id="soil">--</strong><span>% moisture</span></div>
     <div class="soil-stats"><span class="soil-stat">RAW ADC <b id="raw">--</b></span></div>
     <canvas id="spark" height="86" aria-label="Soil moisture history"></canvas>
    </article>
+   <article class="card">
+    <div class="card-head"><div><p class="card-kicker">FIELD SENSOR</p><h2>Ambient light</h2><p>Live illuminance from the BH1750 sensor.</p></div><span class="imu-state" id="light-state">WAITING FOR LIGHT</span></div>
+    <div class="light-summary"><strong id="lux">--</strong><span>lux</span></div>
+    <p class="light-note">Recent trend (relative scale)</p>
+    <canvas id="lux-spark" height="86" aria-label="Recent ambient light trend on a relative scale"></canvas>
+   </article>
   </section>
   <section class="column">
    <article class="card">
     <div class="card-head"><div><p class="card-kicker">PROXIMITY SENSORS</p><h2>Obstacle radar</h2><p>Ultrasonic + time-of-flight fusion</p></div><span class="map-chip">360°</span></div>
-    <div class="radar-wrap"><canvas id="radar" width="440" height="440" aria-label="Obstacle radar"></canvas></div>
+    <div class="radar-wrap"><canvas id="radar" width="440" height="440" aria-label="Obstacle radar"></canvas><div id="radar-model" aria-hidden="true"></div></div>
    </article>
    <article class="card">
     <div class="card-head"><div><p class="card-kicker">LIVE TELEMETRY</p><h2>Vehicle status</h2></div></div>
@@ -131,10 +203,97 @@ input[type=range]{width:min(210px,52%);height:5px;accent-color:var(--accent-stro
  </main>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let pass=sessionStorage.p; if(pass==null){pass=prompt('Dashboard password (blank if none)')||'';sessionStorage.p=pass}
-let ws,route=[],cmd={},tel=null,soilH=[];
+let ws,route=[],cmd={},tel=null,soilH=[],luxH=[],imuView=null,lastImu=null,imuZero={pitch:0,roll:0,yaw:0};
+function initializeImuView(){
+ const host=$('imu-stage');
+ if(!window.THREE){$('imu-state').textContent='3D LIBRARY UNAVAILABLE';return}
+ const THREE=window.THREE,scene=new THREE.Scene();
+ scene.background=new THREE.Color('#09140f');
+ const camera=new THREE.PerspectiveCamera(38,1,.1,100);
+ let theta=.48,phi=1.2,radius=6;
+ const aim=()=>{camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,0,0)};
+ aim();
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false})}
+ catch(error){console.error('Unable to create the MPU6050 3D view:',error);$('imu-state').textContent='3D RENDERING UNAVAILABLE';return}
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.domElement.setAttribute('aria-label','3D model of the tracked rover');
+ host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xc9f4d5,0x14251b,1));
+ const light=new THREE.DirectionalLight(0xffffff,1.2);light.position.set(3,5,6);scene.add(light);
+ const grid=new THREE.GridHelper(4,20,0x39734e,0x1d3a2b);grid.position.y=-1.12;scene.add(grid);
+ const root=new THREE.Group();scene.add(root);
+ root.position.y=-1.1;
+ const material=(color,metalness=0,roughness=.72)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+ const hullMat=material(0x9d2933,.18),trackMat=material(0x202723,.12),treadMat=material(0x323a35,.1);
+ const woodMat=material(0x896343),woodTopMat=material(0xa9825d);
+ const blackMat=material(0x18201d,.18),blueMat=material(0x1c416b,.24),metalMat=material(0x9ca8a1,.72,.3);
+ const box=(parent,size,pos,mat)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(size[0],size[1],size[2]),mat);mesh.position.set(pos[0],pos[1],pos[2]);parent.add(mesh);return mesh};
+ const cylinder=(parent,radius,depth,pos,mat,segments=24)=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,segments),mat);mesh.rotation.z=Math.PI/2;mesh.position.set(pos[0],pos[1],pos[2]);parent.add(mesh);return mesh};
+ const cylinderFront=(parent,radius,depth,pos,mat,segments=24)=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,segments),mat);mesh.rotation.x=Math.PI/2;mesh.position.set(pos[0],pos[1],pos[2]);parent.add(mesh);return mesh};
+ box(root,[1.45,.34,1.78],[0,.57,0],hullMat);
+ box(root,[1.64,.09,1.86],[0,.78,0],material(0xb83c36));
+ const trackShape=new THREE.Shape(),trackRadius=.34,trackStraight=.78,trackWidth=.2;
+ trackShape.moveTo(-trackStraight/2,-trackRadius);trackShape.lineTo(trackStraight/2,-trackRadius);
+ trackShape.absarc(trackStraight/2,0,trackRadius,-Math.PI/2,Math.PI/2,false);
+ trackShape.lineTo(-trackStraight/2,trackRadius);
+ trackShape.absarc(-trackStraight/2,0,trackRadius,Math.PI/2,Math.PI*1.5,false);
+ const trackGeometry=new THREE.ExtrudeGeometry(trackShape,{depth:trackWidth,bevelEnabled:false,steps:1});
+ trackGeometry.translate(0,0,-trackWidth/2);
+ trackGeometry.rotateY(Math.PI/2);
+ for(const side of [-1,1]){
+  const track=new THREE.Mesh(trackGeometry,trackMat);track.position.set(side*.82,.42,0);root.add(track);
+  for(let i=0;i<13;i++){
+   const z=-.72+i*.12;
+   box(root,[.28,.045,.07],[side*.82,.755,z],treadMat);
+   box(root,[.28,.045,.07],[side*.82,.085,z],treadMat);
+  }
+  for(let i=0;i<5;i++){
+   const z=-.72+i*.36;
+   cylinder(root,.245,.1,[side*.91,.42,z],metalMat);
+   cylinder(root,.105,.115,[side*.925,.42,z],blackMat,20);
+   cylinder(root,.045,.12,[side*.94,.42,z],material(0xc3ccc5,.7,.25),16);
+  }
+ }
+ box(root,[1.75,.12,1.92],[0,.98,0],woodMat);
+ box(root,[1.7,.025,1.86],[0,1.052,0],woodTopMat);
+ box(root,[.72,.38,.09],[0,.93,1.01],blueMat);
+ for(const x of [-.22,.22]){
+  cylinderFront(root,.185,.16,[x,.97,1.11],metalMat,32);
+  cylinderFront(root,.145,.17,[x,.97,1.16],material(0x111715,.18,.3),32);
+  cylinderFront(root,.105,.172,[x,.97,1.17],material(0x35423c,.35,.35),32);
+ }
+ box(root,[.2,.11,.12],[.48,.9,1.1],blackMat);
+ const resize=()=>{const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix()};
+ window.addEventListener('resize',resize);new ResizeObserver(resize).observe(host);resize();
+ let dragging=false,px=0,py=0;
+ renderer.domElement.addEventListener('pointerdown',event=>{dragging=true;px=event.clientX;py=event.clientY;renderer.domElement.setPointerCapture(event.pointerId)});
+ renderer.domElement.addEventListener('pointermove',event=>{if(!dragging)return;theta-=(event.clientX-px)*.008;phi=Math.max(.2,Math.min(2.85,phi+(event.clientY-py)*.008));px=event.clientX;py=event.clientY;aim()});
+ renderer.domElement.addEventListener('pointerup',()=>{dragging=false});
+ renderer.domElement.addEventListener('pointercancel',()=>{dragging=false});
+ renderer.domElement.addEventListener('wheel',event=>{event.preventDefault();radius=Math.max(3.5,Math.min(9,radius+event.deltaY*.005));aim()},{passive:false});
+ renderer.setAnimationLoop(()=>renderer.render(scene,camera));
+ imuView={root};
+ $('imu-zero').onclick=()=>{if(!lastImu)return;imuZero={pitch:lastImu.pitch,roll:lastImu.roll,yaw:lastImu.yaw};applyImuPose(lastImu)};
+}
+function applyImuPose(imu){
+ if(!imuView)return;
+ imuView.root.rotation.order='YXZ';
+ imuView.root.rotation.set((imu.pitch-imuZero.pitch)*Math.PI/180,(imu.yaw-imuZero.yaw)*Math.PI/180,(imu.roll-imuZero.roll)*Math.PI/180);
+}
+function showImu(imu){
+ if(!imu||!imu.ok||![imu.pitch,imu.roll,imu.yaw].every(Number.isFinite)){
+  $('imu-state').className='imu-state';$('imu-state').textContent='WAITING FOR IMU';return
+ }
+ lastImu={pitch:imu.pitch,roll:imu.roll,yaw:imu.yaw};
+ $('imu-pitch').textContent=imu.pitch.toFixed(1)+'°';$('imu-roll').textContent=imu.roll.toFixed(1)+'°';$('imu-yaw').textContent=imu.yaw.toFixed(1)+'°';
+ $('imu-state').className='imu-state live';$('imu-state').textContent='LIVE IMU';applyImuPose(lastImu)
+}
+initializeImuView();
 function conn(){ws=new WebSocket((location.protocol=='https:'?'wss':'ws')+'://'+location.host+'/ws?t='+encodeURIComponent(pass));
  ws.onmessage=e=>{const m=JSON.parse(e.data);
   if(m.type=='init'){cmd=m.cmd;route=cmd.route.slice();m.hist.forEach(trail);drawRoute();setMode();setOn(m.online);if(m.last)onTel(m.last)}
@@ -155,14 +314,20 @@ map.on('click',e=>{route.push([+e.latlng.lat.toFixed(7),+e.latlng.lng.toFixed(7)
 $('send').onclick=()=>send({type:'route',pts:route});$('clr').onclick=()=>{route=[];drawRoute();send({type:'route',pts:[]})};
 $('mM').onclick=()=>send({type:'mode',m:'manual'});$('mA').onclick=()=>send({type:'mode',m:'auto'});$('es').onclick=()=>send({type:'estop',v:!cmd.estop});
 // ---- telemetry ----
-function onTel(t){tel=t;fuse(t);
+function onTel(t){tel=t;fuse(t);showImu(t.imu);
  $('soil').textContent=t.soil+'%';$('raw').textContent=t.raw;soilH.push(t.soil);if(soilH.length>120)soilH.shift();spark();
+ const lux=Number(t.lux),lightOk=t.lightOk===true&&Number.isFinite(lux)&&lux>=0;
+ $('lux').textContent=lightOk?lux.toFixed(lux>=100?0:1):'--';
+ $('light-state').textContent=lightOk?'BH1750 ONLINE':'LIGHT UNAVAILABLE';$('light-state').classList.toggle('live',lightOk);
+ if(lightOk){luxH.push(lux);if(luxH.length>120)luxH.shift();luxSpark()}
  $('pos').textContent=t.fix?t.lat.toFixed(5)+', '+t.lon.toFixed(5):'no fix';$('fx').textContent=(t.fix?'yes':'no')+' / '+t.sats;
  $('hd').textContent=t.hdg>=0?t.hdg.toFixed(0):'--';$('rs').textContent=t.rssi||'--';$('up').textContent=t.up;
  $('wpi').textContent=route.length?`waypoint ${Math.min(t.wp+1,route.length)}/${route.length}`:'';
  if(t.fix){const ll=[t.lat,t.lon];if(!map.hasLayer(bot))bot.addTo(map);bot.setLatLng(ll);if(!centered){map.setView(ll,18);centered=true}trail({lat:t.lat,lon:t.lon,soil:t.soil})}}
 function spark(){const c=$('spark'),x=c.getContext('2d');c.width=c.clientWidth;const w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#4ade80';x.lineWidth=2;x.beginPath();
  soilH.forEach((v,i)=>{const px=i/(Math.max(soilH.length-1,1))*w,py=h-6-v/100*(h-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function luxSpark(){const c=$('lux-spark'),x=c.getContext('2d');c.width=c.clientWidth;const w=c.width,h=c.height,max=Math.max(...luxH,1);x.clearRect(0,0,w,h);x.strokeStyle='#69d8e2';x.lineWidth=2;x.beginPath();
+ luxH.forEach((v,i)=>{const px=i/(Math.max(luxH.length-1,1))*w,py=h-6-v/max*(h-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
 // ---- radar (72 bins x 5°, 0° = front, clockwise) ----
 const N=72,MAX=200,SEN=[{t:'us',i:0,a:0,f:30},{t:'us',i:1,a:90,f:30},{t:'us',i:2,a:180,f:30},{t:'us',i:3,a:270,f:30},{t:'tof',i:0,a:-25,f:25},{t:'tof',i:1,a:25,f:25}];
 let bins=Array(N).fill(null),sw=0,lt=performance.now();
@@ -172,6 +337,21 @@ function fuse(t){const acc=Array.from({length:N},()=>[]);
  bins=acc.map((v,i)=>{if(!v.length)return null;let sw_=0,sd=0,mn=1e9,mx=0;v.forEach(o=>{sw_+=o.w;sd+=o.w*o.d;mn=Math.min(mn,o.d);mx=Math.max(mx,o.d)});
   const f=mx/mn>1.4?mn:sd/sw_;return bins[i]!=null?.6*f+.4*bins[i]:f})}  // disagree -> trust nearest, else weighted mean
 const rc=$('radar'),rx=rc.getContext('2d');
+function initializeRadarModel(){
+ if(!window.THREE||!imuView)return;
+ const THREE=window.THREE,host=$('radar-model'),scene=new THREE.Scene();
+ const camera=new THREE.OrthographicCamera(-1.5,1.5,1.5,-1.5,.1,20);
+ camera.position.set(0,4,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xc9f4d5,0x14251b,1));
+ const light=new THREE.DirectionalLight(0xffffff,1.2);light.position.set(2,5,4);scene.add(light);
+ const model=imuView.root.clone(true);model.rotation.set(0,0,0);model.scale.setScalar(.38);model.position.y+=.65;scene.add(model);
+ const resize=()=>{const width=host.clientWidth,height=host.clientHeight;if(!width||!height)return;const halfHeight=1.5,aspect=width/height;camera.left=-halfHeight*aspect;camera.right=halfHeight*aspect;camera.top=halfHeight;camera.bottom=-halfHeight;camera.updateProjectionMatrix();renderer.setSize(width,height,false)};
+ new ResizeObserver(resize).observe(host);window.addEventListener('resize',resize);resize();
+ renderer.setAnimationLoop(()=>renderer.render(scene,camera))
+}
+initializeRadarModel();
 function draw(now){const dt=(now-lt)/1000;lt=now;sw=(sw+dt*100)%360;const W=rc.width,cx=W/2,R=W/2-14;
  rx.clearRect(0,0,W,W);rx.strokeStyle='#1d3a2c';rx.fillStyle='#6b8a7a';rx.font='11px sans-serif';
  [50,100,150,200].forEach(m=>{rx.beginPath();rx.arc(cx,cx,R*m/MAX,0,6.283);rx.stroke();rx.fillText(m+'cm',cx+4,cx-R*m/MAX-2)});
@@ -181,7 +361,6 @@ function draw(now){const dt=(now-lt)/1000;lt=now;sw=(sw+dt*100)%360;const W=rc.w
  rx.lineWidth=7;bins.forEach((d,b)=>{if(d==null)return;const a=b*5,age=((sw-a)%360+360)%360,al=Math.max(.25,1-age/360);
   const col=d<30?'248,113,113':d<80?'251,191,36':'74,222,128';rx.strokeStyle=`rgba(${col},${al})`;const r=R*d/MAX;
   rx.beginPath();rx.arc(cx,cx,r,(a-2.5-90)*Math.PI/180,(a+2.5-90)*Math.PI/180);rx.stroke()});
- rx.lineWidth=1;rx.fillStyle='#4ade80';rx.fillRect(cx-6,cx-9,12,18);rx.fillStyle='#04200f';rx.fillRect(cx-3,cx-9,6,5);
  requestAnimationFrame(draw)}requestAnimationFrame(draw);
 // ---- control ----
 let spd=140;$('spd').oninput=e=>{spd=+e.target.value;$('spdv').textContent=spd};
@@ -198,4 +377,51 @@ addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(e.target.matches
  if(!KM[key])return;e.preventDefault();if(!keysDown.has(key)){keysDown.add(key);keyboardDrive()}});
 addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(!KM[key])return;e.preventDefault();if(keysDown.delete(key))keyboardDrive()});
 addEventListener('blur',clearKeyboardDrive);
+const tourSteps=[
+ {label:'MISSION PLANNING',title:'Plan a route on the map',description:'Click the map to add waypoints. Choose Send route to send them to the rover, then select Auto to begin the route.',target:'#map'},
+ {label:'OBSTACLE AWARENESS',title:'Read the obstacle radar',description:'The sweep animates around the rover. Sensor returns appear by distance; closer objects use warning colors. The rover model stays centered for orientation.',target:'.radar-wrap'},
+ {label:'LIVE ORIENTATION',title:'Explore the 3D rover model',description:'This geometry model is based on your reference photo. Live MPU6050 pitch and roll tilt it; gyro-derived yaw is relative. Drag to orbit, scroll to zoom, or use Zero pose.',target:'#imu-stage'},
+ {label:'FIELD CONDITIONS',title:'Check soil moisture',description:'This card shows the latest soil-probe moisture percentage and raw ADC reading, with a small history trace below.',target:'.soil-summary'},
+ {label:'AMBIENT LIGHT',title:'Check light levels',description:'The BH1750 reports the rover’s surrounding illuminance in lux. The line shows recent readings on a relative scale.',target:'.light-summary'},
+ {label:'ROVER TELEMETRY',title:'Check position and status',description:'GPS position and fix, heading, LTE signal, drive mode, and uptime appear here when telemetry is available.',target:'.stats'},
+ {label:'MANUAL DRIVE',title:'Drive with the control pad',description:'Hold a direction button or use WASD / arrow keys. Release to stop. Adjust drive speed and steering below the pad.',target:'.dpad'},
+ {label:'SAFETY CONTROL',title:'Use E-STOP when needed',description:'E-STOP sends a stop command to the rover. Test the safety response with the drive wheels raised and keep a physical stop method available.',target:'#es'},
+ {label:'CONNECTION',title:'Watch the connection indicator',description:'The header shows whether the rover is online. If it is offline, live sensor values may be stale or unavailable.',target:'#st'}
+];
+let tourIndex=0,tourTarget=null,tourContainer=null,tourReturnFocus=null,tourOpen=false;
+function showTourStep(index){
+ tourIndex=index;
+ if(tourTarget)tourTarget.classList.remove('tour-target');
+ if(tourContainer)tourContainer.classList.remove('tour-target-container');
+ const step=tourSteps[index];tourTarget=document.querySelector(step.target);
+ if(tourTarget){tourTarget.classList.add('tour-target');tourContainer=tourTarget.closest('.card,.topbar');if(tourContainer)tourContainer.classList.add('tour-target-container');tourTarget.scrollIntoView({behavior:'smooth',block:'center'})}
+ $('tour-kicker').textContent=step.label;$('tour-title').textContent=step.title;$('tour-description').textContent=step.description;
+ $('tour-step-count').textContent=String(index+1).padStart(2,'0')+' / '+String(tourSteps.length).padStart(2,'0');
+ $('tour-progress-fill').style.width=((index+1)/tourSteps.length*100)+'%';
+ $('tour-back').disabled=index===0;$('tour-next').textContent=index===tourSteps.length-1?'Finish':'Next';
+}
+function startTour(){
+ tourReturnFocus=document.activeElement;tourOpen=true;$('tour-backdrop').hidden=false;$('tour-card').hidden=false;
+ document.body.classList.add('tour-open');showTourStep(0);$('tour-next').focus()
+}
+function closeTour(){
+ tourOpen=false;if(tourTarget)tourTarget.classList.remove('tour-target');if(tourContainer)tourContainer.classList.remove('tour-target-container');tourTarget=null;tourContainer=null;
+ $('tour-backdrop').hidden=true;$('tour-card').hidden=true;document.body.classList.remove('tour-open');
+ localStorage.setItem('agribot-tour-complete','1');
+ if(tourReturnFocus&&tourReturnFocus.focus)tourReturnFocus.focus();tourReturnFocus=null
+}
+$('start-tour').onclick=startTour;
+$('tour-skip').onclick=closeTour;
+$('tour-back').onclick=()=>{if(tourIndex>0)showTourStep(tourIndex-1)};
+$('tour-next').onclick=()=>tourIndex===tourSteps.length-1?closeTour():showTourStep(tourIndex+1);
+addEventListener('keydown',e=>{
+ if(!tourOpen)return;
+ if(e.key==='Escape'){e.preventDefault();closeTour()}
+ else if(e.key==='Tab'){
+  const buttons=Array.from($('tour-card').querySelectorAll('button:not(:disabled)'));
+  if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons[buttons.length-1].focus()}
+  else if(!e.shiftKey&&document.activeElement===buttons[buttons.length-1]){e.preventDefault();buttons[0].focus()}
+ }
+});
+if(localStorage.getItem('agribot-tour-complete')!=='1')setTimeout(startTour,700);
 </script></body></html>
